@@ -1,0 +1,17 @@
+import "./models/user.js";
+import "./models/category.js";
+import "./models/service.js";
+import "./models/providerProfile.js";
+import "./models/portfolio.js";
+import "./models/availability.js";
+import "./models/booking.js";
+import "./models/review.js";
+import "./models/verification.js";
+import "./models/dispute.js";
+import "./models/conversation.js";
+import "./models/message.js";
+import "./models/transaction.js";
+import "./models/payment.js";
+import "./models/notification.js";
+import "./models/order.js";
+import "./models/product.js";
