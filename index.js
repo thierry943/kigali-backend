@@ -61,13 +61,11 @@ app.use("/docs",
 );
 
 app.use(
-  cors(
-    {
-      origin: ["http://localhost:5173", "http://localhost:5174","https://frontend-kigali.vercel.app"],
-      methods: ["GET", "POST", "PUT", "DELETE"],
-      
-    }
-  )
+  cors({
+    origin: ["http://localhost:5173", "http://localhost:5174", "https://frontend-kigali.vercel.app"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
 );
 
 // Register our route modules so Express knows which functions to call for each URL.
