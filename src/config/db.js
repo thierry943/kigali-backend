@@ -20,12 +20,21 @@ dotenv.config();
 // ============================================
 // new Sequelize(dbName, dbUser, dbPassword, { options })
 // This creates a connection pool to our MySQL database.
+//
+// If DATABASE_URL is provided (e.g. by a hosted database on Render), we use it
+// directly. Otherwise we fall back to the individual DB_* environment variables.
 
-const sequelize = new Sequelize(
-    process.env.DB_NAME,      // Name of the database
-    process.env.DB_USER,      // Database username
-    process.env.DB_PASSWORD,  // Database password
-    {
+const sequelize = process.env.DATABASE_URL
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect: "mysql",
+      dialectOptions: { connectTimeout: 3000 },
+      pool: { max: 2, min: 0, acquire: 3000, idle: 10000 },
+    })
+  : new Sequelize(
+      process.env.DB_NAME,      // Name of the database
+      process.env.DB_USER,      // Database username
+      process.env.DB_PASSWORD,  // Database password
+      {
         host: process.env.DB_HOST,       // Database server address (e.g., localhost)
         port: process.env.DB_PORT,       // MySQL port (usually 3306)
         dialect: 'mysql',                // The type of database we're using
@@ -38,8 +47,8 @@ const sequelize = new Sequelize(
             acquire: 3000,// Max time (ms) to wait for a connection
             idle: 10000   // How long (ms) a connection can stay idle before release
         }
-    }
-)
+      }
+    )
 
 // Export so other files can import the same connection instance.
 export default sequelize

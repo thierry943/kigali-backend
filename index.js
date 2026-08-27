@@ -91,29 +91,40 @@ app.use(SearchRoutes);
 // ============================================
 // Use the PORT from environment variables, or default to 5000 if not set.
 // process.env contains all environment variables (from .env file or system).
+// Render injects PORT and expects the server to bind to 0.0.0.0 on that port.
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || "0.0.0.0";
 
 // ============================================
-// 🔌 DATABASE CONNECTION & SERVER STARTUP
+// 🔌 SERVER STARTUP
 // ============================================
-// Promises (.then/.catch) handle asynchronous operations.
-// First: authenticate() checks if our DB credentials are correct.
-// Second: sync() ensures all database tables exist (creates them if needed).
-// Third: app.listen() starts the web server on our chosen port.
+// Start listening FIRST so the service always binds a port (Render health check
+// requires an open port). The DB connection is attempted afterwards and runs
+// asynchronously — a DB failure must NOT prevent the server from binding a port.
+app.listen(PORT, HOST, () => {
+  console.log(`Your Server is running on port ${PORT} 🙏🙏🙏🙏`);
+});
+
+// ============================================
+// 🗄️ DATABASE CONNECTION (non-blocking)
+// ============================================
+// authenticate() checks if our DB credentials are correct.
+// sync() ensures all database tables exist (creates them if needed).
+// If the DB is unreachable we log the error but keep the server running so the
+// deploy doesn't fail with "no open ports detected".
 sequelize
-.authenticate()
-.then(
-  () =>{
+  .authenticate()
+  .then(() => {
     console.log("Your Database connected successfully 🙏🙏🙏");
     return sequelize.sync();
-  }
-)
-.then(
-  () =>
-    app.listen(PORT, () => console.log(`Your Server is running on port ${PORT} 🙏🙏🙏🙏`)),
-
-)
-.catch((error) => console.log("unable to connect to the database:", error));
+  })
+  .then(() => console.log("Database synced successfully 🙏"))
+  .catch((error) =>
+    console.error(
+      "unable to connect to the database (server still running):",
+      error?.original?.code || error?.message || error
+    )
+  );
 
 // Export the app so it can be imported elsewhere (e.g., for testing).
 export default app
